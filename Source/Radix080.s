@@ -51,10 +51,8 @@ _Start
 			; fp0 = result
 
 			bsr	_BuildGui
-			
-.lmb			btst	#6,$bfe001
-			bne.s	.lmb
-
+			bsr	_CreateHooks
+			bsr	_EventHandler
 
 			; Close all MUI stuff
 			movea.l	ptr_MUIBase,a6
@@ -74,6 +72,22 @@ _Start
 			move.l	#string_NoV4,d1
 			LVO	PutStr
 			bra.s	.cleanup
+
+
+
+			;------------------------------------------------------------
+			; _EventHandler
+			;------------------------------------------------------------
+
+_EventHandler		movem.l	d0,-(sp)
+
+.loop			DOMETHOD ptr_MUI_Application, #MUIM_Application_NewInput,#ptr_Signals
+			cmp.l	#MUIV_Application_ReturnID_Quit,d0
+			beq.s	.exit
+			bra.s	.loop
+
+.exit			movem.l	(sp)+,d0
+			rts
 
 
 
@@ -164,6 +178,20 @@ _BuildMainWindow	movem.l	d2-d3/d5/a0-a2/a6,-(sp)
 			rts
 
 
+
+			;------------------------------------------------------------
+			; _CreateHooks
+			;------------------------------------------------------------
+
+_CreateHooks		
+
+			; Main window hooks
+			DOMETHOD ptr_MUI_MainWindow, #MUIM_Notify, #MUIA_Window_CloseRequest, #TRUE, #MUIV_Notify_Application, #2, #MUIM_Application_ReturnID, #MUIV_Application_ReturnID_Quit
+
+			rts
+
+
+
 			section data,data
 
 string_DosName		dc.b	"dos.library",0
@@ -196,7 +224,7 @@ ptr_MUI_Application	ds.l	1
 ptr_MUI_MainWindow	ds.l	1		
 ptr_MUI_MainWdwHGroup	ds.l	1
 ptr_MUI_MainWdwDecimal	ds.l	1
-
+ptr_Signals		ds.l	1
 
 			include RPN.i
 			include	RPN.s
