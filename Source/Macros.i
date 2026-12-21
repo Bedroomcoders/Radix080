@@ -60,16 +60,16 @@ LVO			MACRO
 			; LIBRARY Macros
 OPENLIB			MACRO
 			movea.l	4.w,a6
-			lea	vmp_\1Name,a1
+			lea	string_\1Name,a1
 			moveq	#\2,d0
 			jsr	_LVOOpenLibrary(a6)
-			move.l	d0,vmp_\1Base(a5)
+			move.l	d0,ptr_\1Base
 			ENDM
 
 
 CLOSELIB		MACRO
 			movea.l	4.w,a6
-			move.l	vmp_\1Base(a5),d0
+			move.l	ptr_\1Base,d0
 			movea.l	d0,a1
 			beq.s	.dontClose\1
 			jsr	_LVOCloseLibrary(a6)
